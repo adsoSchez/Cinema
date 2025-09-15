@@ -1,0 +1,186 @@
+﻿@model Cinema.Models.Peliculas
+
+@{
+    ViewData["Title"] = "Detalles de Película";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body { background: #121212; }
+    .movie-card {
+        background: #1e1e1e;
+        border-radius: 15px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+        overflow: hidden;
+    }
+    .poster {
+        height: 100%;
+        object-fit: cover;
+        border-radius: 15px 0 0 15px;
+    }
+    .movie-title { color: #ff4757; font-weight: bold; }
+    .movie-meta { color: #cfcfcf; margin-bottom: .6rem; }
+    .badge-rating { font-size: 1rem; padding: .5rem 1rem; }
+    .btn-action { border-radius: 8px; }
+    .rating .star { font-size: 2rem; cursor: pointer; color: gray; user-select: none; }
+    .rating .star.checked { color: gold; }
+</style>
+
+<div class="container my-5">
+    <div class="movie-card row g-0">
+        <!-- Poster -->
+        <div class="col-md-4">
+            <img src="@Model.ImagenUrl"
+                 alt="@Model.Nombre"
+                 class="poster img-fluid"
+                 onerror="this.src='https://via.placeholder.com/400x600/222/fff?text=Sin+Imagen'">
+        </div>
+
+        <!-- Info -->
+        <div class="col-md-8 d-flex flex-column justify-content-between text-white">
+            <div class="p-4">
+                <h1 class="movie-title">@Model.Nombre</h1>
+                <p class="movie-meta"><strong>🎬 Género:</strong> @Model.Genero</p>
+
+                <p class="movie-meta">
+                    <strong>📅 Estreno:</strong>
+                    @(Model.DiaEstreno.HasValue ? Model.DiaEstreno.Value.ToString("dd/MM/yyyy") : "N/A")
+                </p>
+
+                <p class="movie-meta"><strong>⏳ Duración:</strong> @Model.Duracion min</p>
+
+                <p class="movie-meta">
+                    <strong>📝 Fecha de Registro:</strong>
+                    @(Model.FechaRegistro is DateTime dr ? dr.ToString("dd/MM/yyyy") : "N/A")
+                </p>
+
+                <p class="movie-meta mt-3">
+                    <strong>⭐ Calificación actual:</strong>
+                    <span class="badge bg-danger badge-rating">@Model.Calificacion / 5</span>
+                </p>
+            </div>
+
+            <!-- Botones -->
+            <div class="p-4 border-top border-secondary">
+                <div class="d-flex flex-wrap gap-2">
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        if (User.IsInRole("Administrador"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-action">✏️ Editar</a>
+
+                            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-action"
+                                        onclick="return confirm('¿Seguro que deseas eliminar esta película?');">
+                                    🗑️ Eliminar
+                                </button>
+                            </form>
+
+                            <button class="btn btn-info btn-action" data-bs-toggle="modal" data-bs-target="#modalCalificacion">⭐ Calificar</button>
+                            <a asp-action="Index" class="btn btn-outline-light btn-action">⬅️ Volver</a>
+                        }
+                        else if (User.IsInRole("Cliente"))
+                        {
+                            <a asp-action="Index" class="btn btn-secondary btn-action">⬅️ Volver</a>
+                            <a href="/Reservas/Create?peliculaId=@Model.Id" class="btn btn-success btn-action">🎟️ Reservar</a>
+                            <button class="btn btn-info btn-action" data-bs-toggle="modal" data-bs-target="#modalCalificacion">⭐ Calificar</button>
+                        }
+                        else
+                        {
+                            <a asp-action="Index" class="btn btn-outline-light btn-action">⬅️ Volver</a>
+                        }
+                    }
+                    else
+                    {
+                        <a href="/Identity/Account/Login" class="btn btn-primary btn-action">🔒 Iniciar Sesión</a>
+                        <a asp-action="Index" class="btn btn-outline-light btn-action">⬅️ Volver</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Calificación -->
+<div class="modal fade" id="modalCalificacion" tabindex="-1" aria-labelledby="modalCalificacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-danger" id="modalCalificacionLabel">Calificar: @Model.Nombre</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+                <form asp-action="Calificar" method="post" asp-controller="Peliculas" id="formCalificar">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="text-center mb-3">
+                        <div class="rating d-inline-block" id="ratingStars">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <input type="radio" id="star@i" name="calificacion" value="@i" class="d-none" />
+                                <label for="star@i" class="star mx-1" data-value="@i">★</label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger">Enviar Calificación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const stars = document.querySelectorAll('.rating .star');
+        const inputs = document.querySelectorAll('.rating input');
+
+        function setStars(selectedValue) {
+            stars.forEach(s => {
+                const v = parseInt(s.getAttribute('data-value'));
+                if (v <= selectedValue) s.classList.add('checked');
+                else s.classList.remove('checked');
+            });
+        }
+
+        stars.forEach(s => {
+            s.addEventListener('click', function () {
+                const v = parseInt(this.getAttribute('data-value'));
+                const input = document.getElementById('star' + v);
+                if (input) input.checked = true;
+                setStars(v);
+            });
+            s.addEventListener('mouseenter', function () {
+                const v = parseInt(this.getAttribute('data-value'));
+                setStars(v);
+            });
+        });
+
+        const ratingBox = document.getElementById('ratingStars');
+        if (ratingBox) {
+            ratingBox.addEventListener('mouseleave', function () {
+                const checked = Array.from(inputs).find(i => i.checked);
+                const v = checked ? parseInt(checked.value) : 0;
+                setStars(v);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const current = Math.round(@(Model.Calificacion));
+            if (current > 0) {
+                const input = document.getElementById('star' + current);
+                if (input) input.checked = true;
+                setStars(current);
+            }
+        });
+    })();
+</script>

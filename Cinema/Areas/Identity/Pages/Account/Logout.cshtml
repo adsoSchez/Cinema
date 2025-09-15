@@ -1,0 +1,207 @@
+﻿@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Cerrar Sesión";
+    Layout = "_Layout";
+}
+
+<style>
+    :root {
+        --primary-color: #e94560;
+        --dark-bg: #181818;
+        --card-bg: #222;
+        --text-light: #fff;
+        --text-muted: #ccc;
+        --border-color: #333;
+    }
+
+    body {
+        background-color: var(--dark-bg);
+        color: var(--text-light);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px 0;
+    }
+
+    .logout-container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 40px 30px;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        border: 1px solid var(--border-color);
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+        .logout-container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #ff0033, #ff9900, #ff0033);
+            z-index: -1;
+            border-radius: 20px;
+            opacity: 0.1;
+        }
+
+    .cine-header {
+        background: linear-gradient(90deg, #1a1a2e 60%, #16213e 100%);
+        padding: 30px 0 15px 0;
+        border-bottom: 4px solid var(--primary-color);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        text-align: center;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .cine-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100' opacity='0.05'%3E%3Cpath d='M10,10 L90,10 L90,90 L10,90 Z' fill='none' stroke='white' stroke-width='2' /%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+    .cine-title {
+        font-family: 'Oswald', Arial, sans-serif;
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        letter-spacing: 2px;
+        margin: 0;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .cine-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-top: 10px;
+    }
+
+    .btn-logout {
+        background: var(--primary-color);
+        color: var(--text-light);
+        border: none;
+        border-radius: 25px;
+        padding: 12px 30px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+        display: inline-block;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .btn-logout:hover {
+            background: #fff;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+    .logout-message {
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+        color: var(--text-muted);
+    }
+
+    .success-message {
+        color: #4caf50;
+        font-size: 1.3rem;
+        margin: 20px 0;
+    }
+
+    .countdown {
+        color: var(--primary-color);
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-top: 15px;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 576px) {
+        .logout-container {
+            padding: 30px 20px;
+            margin: 0 15px;
+        }
+
+        .cine-title {
+            font-size: 2rem;
+        }
+
+        .cine-subtitle {
+            font-size: 1rem;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<div class="cine-header">
+    <h1 class="cine-title">CINE EXPERIENCE</h1>
+    <p class="cine-subtitle">Gestión de Sesión</p>
+</div>
+
+<div class="logout-container">
+    <h2 style="color: #e94560; margin-bottom: 30px;">@ViewData["Title"]</h2>
+
+    @{
+        if (User.Identity?.IsAuthenticated ?? false)
+        {
+            <p class="logout-message">¿Estás seguro de que deseas cerrar tu sesión?</p>
+            <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                <button type="submit" class="btn-logout">Confirmar Cierre de Sesión</button>
+            </form>
+        }
+        else
+        {
+            <p class="success-message">✅ Has cerrado sesión correctamente</p>
+            <p class="logout-message">Gracias por visitar Cine Experience. ¡Esperamos verte pronto!</p>
+            <p class="countdown" id="countdown">Redirigiendo al inicio en 3 segundos...</p>
+            <a href="/" class="btn-logout">Volver al Inicio Ahora</a>
+        }
+    }
+</div>
+
+@section Scripts {
+    @if (!(User.Identity?.IsAuthenticated ?? false))
+    {
+        <script>
+            // Contador regresivo para la redirección
+            let seconds = 3;
+            const countdownElement = document.getElementById('countdown');
+            const countdownInterval = setInterval(function() {
+                seconds--;
+                if (countdownElement) {
+                    countdownElement.textContent = `Redirigiendo al inicio en ${seconds} segundo${seconds !== 1 ? 's' : ''}...`;
+                }
+
+                if (seconds <= 0) {
+                    clearInterval(countdownInterval);
+                    window.location.href = '/';
+                }
+            }, 1000);
+
+            // Redirección automática después de 3 segundos
+            setTimeout(function() {
+                window.location.href = '/';
+            }, 3000);
+        </script>
+    }
+}

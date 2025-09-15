@@ -1,0 +1,196 @@
+﻿@model List<Cinema.Models.Peliculas> 
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Cinema";
+
+    var peliculas = Model ?? new List<Peliculas>();
+    var top5 = peliculas
+        .Where(p => p.Calificacion.HasValue)
+        .OrderByDescending(p => p.Calificacion)
+        .Take(5)
+        .ToList();
+
+    var calificacionPromedio = peliculas.Any(p => p.Calificacion.HasValue)
+        ? peliculas.Average(p => p.Calificacion ?? 0)
+        : 0;
+
+    var chartData = top5.Select(p => new { name = p.Nombre, y = p.Calificacion ?? 0 }).ToList();
+    var chartDataJson = JsonSerializer.Serialize(chartData);
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #181818; color: #fff; }
+        .cine-header {
+            background: linear-gradient(90deg, #1a1a2e 60%, #16213e 100%);
+            padding: 40px 0 20px 0;
+            border-bottom: 4px solid #e94560;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .cine-title { font-family: 'Oswald', Arial, sans-serif; font-size: 3rem; color: #e94560; letter-spacing: 2px; }
+        .cine-subtitle { font-size: 1.3rem; color: #fff; margin-bottom: 10px; }
+        .card-hover:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(233,69,96,0.3); transition: all 0.2s; }
+        .card-movie { background: #222; border: none; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.4); color: #fff; margin-bottom: 30px; }
+        .card-movie img { border-top-left-radius: 12px; border-top-right-radius: 12px; height: 250px; object-fit: cover; }
+        .btn-cine { background: #e94560; color: #fff; border: none; border-radius: 20px; padding: 8px 24px; font-weight: bold; transition: background 0.2s; }
+        .btn-cine:hover { background: #fff; color: #e94560; }
+        .chart-container { background: #222; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.4); padding: 24px; margin-bottom: 40px; }
+        #top5Chart { min-height: 400px; margin: 0 auto; }
+        .stars { color: gold; font-size: 1.2rem; }
+        .stars span { margin-right: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="cine-header text-center">
+        <span class="cine-title"><i class="bi bi-film"></i> Cinematon</span>
+        <div class="cine-subtitle">¡Disfruta la mejor cartelera y reserva tus boletos!</div>
+    </div>
+
+    <!-- Top 5 -->
+    @if (User.Identity.IsAuthenticated)
+    {
+        if (top5.Any())
+        {
+            <div class="container chart-container mt-4">
+                <h4 class="text-center mb-4" style="color:#e94560;">Top 5 Películas Mejor Calificadas</h4>
+                <div id="top5Chart"></div>
+                <div class="row mt-3 justify-content-center">
+                    @foreach (var peli in top5)
+                    {
+                        var calif = peli.Calificacion ?? 0;
+                        <div class="col-md-2 text-center mb-3" style="color:#fff;">
+                            <strong>@peli.Nombre</strong>
+                            <div class="stars">
+                                @{
+                                    for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= calif)
+                                        {
+                                            @:<span>★</span>
+                                        }
+                                        else
+                                        {
+                                            @:<span style="color:gray;">★</span>
+                                        }
+                                    }
+                                }
+                            </div>
+                            <small>@calif / 5</small>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Highcharts -->
+            <script src="https://code.highcharts.com/highcharts.js"></script>
+            <script src="https://code.highcharts.com/modules/exporting.js"></script>
+            <script src="https://code.highcharts.com/modules/export-data.js"></script>
+            <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    var chartData = @Html.Raw(chartDataJson);
+                    Highcharts.chart('top5Chart', {
+                        chart: { type: 'pie', backgroundColor: 'rgba(0, 0, 0, 0)' },
+                        title: { text: 'Distribución de Calificaciones', style: { color: '#e94560' } },
+                        tooltip: { pointFormat: '{series.name}: <b>{point.y}/5</b>' },
+                        plotOptions: {
+                            pie: {
+                                allowPointSelect: true,
+                                dataLabels: { enabled: true, format: '<b>{point.name}</b>: {point.y}/5', style: { color: 'white' } },
+                                showInLegend: true
+                            }
+                        },
+                        series: [{ name: 'Calificación', colorByPoint: true, data: chartData }],
+                        credits: { enabled: false },
+                        colors: ['#e94560', '#f8b400', '#6a2c70', '#00adb5', '#393e46']
+                    });
+                });
+            </script>
+        }
+    }
+    else
+    {
+        <div class="container mt-4">
+            <div class="alert alert-warning text-center">
+                🔒 Debes iniciar sesión para ver el <strong>Top 5 de Películas Mejor Calificadas</strong>.
+            </div>
+        </div>
+    }
+
+    <!-- Cartelera -->
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="color:#e94560;">Cartelera Completa</h2>
+        <div class="row">
+            @if (peliculas.Any())
+            {
+                @foreach (var pelicula in peliculas)
+                {
+                    var calif = pelicula.Calificacion ?? 0;
+                    <div class="col-md-4 mb-4">
+                        <div class="card card-movie h-100 card-hover">
+                            <img src="@pelicula.ImagenUrl" class="card-img-top" alt="@pelicula.Nombre"
+                                 onerror="this.src='https://via.placeholder.com/300x450/222/fff?text=Imagen+no+disponible'">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">@pelicula.Nombre</h5>
+                                <p class="card-text">@pelicula.Genero</p>
+                                <div class="mb-2">
+                                    <div class="stars">
+                                        @{
+                                            for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= calif)
+                                                {
+                                                    @:<span>★</span>
+                                                }
+                                                else
+                                                {
+                                                    @:<span style="color:gray;">★</span>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                    <small>@calif / 5</small>
+                                    <span class="badge bg-info ms-2">@pelicula.Duracion min</span>
+                                </div>
+                                <div class="mt-auto">
+                                    <a href="/Peliculas/Details/@pelicula.Id" class="btn btn-cine w-100 mb-2">Ver detalles</a>
+                                    @if (User.IsInRole("Administrador"))
+                                    {
+                                        <a href="/Peliculas/Index" class="btn btn-warning w-100">Gestionar Películas</a>
+                                    }
+                                    else if (User.IsInRole("Cliente"))
+                                    {
+                                        <a href="/Reservas/Create?peliculaId=@pelicula.Id" class="btn btn-success w-100">Reservar Película</a>
+                                    }
+                                    else if (!User.Identity.IsAuthenticated)
+                                    {
+                                        <a href="/Identity/Account/Login" class="btn btn-secondary w-100">Iniciar Sesión</a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <div class="alert alert-info" role="alert">
+                        <h4 class="alert-heading">No hay películas disponibles</h4>
+                        <p>Próximamente tendremos nuevas películas en cartelera.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Iniciar Sesión - Cine";
+    Layout = "_Layout";
+}
+
+<style>
+    :root {
+        --primary-color: #e94560;
+        --dark-bg: #181818;
+        --card-bg: #222;
+        --text-light: #fff;
+        --text-muted: #ccc;
+        --border-color: #333;
+    }
+
+    body {
+        background-color: var(--dark-bg);
+        color: var(--text-light);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px 0;
+    }
+
+    .cine-header {
+        background: linear-gradient(90deg, #1a1a2e 60%, #16213e 100%);
+        padding: 30px 0 15px 0;
+        border-bottom: 4px solid var(--primary-color);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        text-align: center;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .cine-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100' opacity='0.05'%3E%3Cpath d='M10,10 L90,10 L90,90 L10,90 Z' fill='none' stroke='white' stroke-width='2' /%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+    .cine-title {
+        font-family: 'Oswald', Arial, sans-serif;
+        font-size: 2.5rem;
+        color: var(--primary-color);
+        letter-spacing: 2px;
+        margin: 0;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        position: relative;
+    }
+
+    .cine-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-top: 10px;
+        position: relative;
+    }
+
+    .login-container {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 30px;
+        background: var(--card-bg);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        border: 1px solid var(--border-color);
+        position: relative;
+        z-index: 1;
+    }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #ff0033, #ff9900, #ff0033);
+            z-index: -1;
+            border-radius: 20px;
+            opacity: 0.1;
+        }
+
+    .form-floating {
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .form-control {
+        background-color: #333;
+        border: 1px solid #444;
+        color: var(--text-light);
+        border-radius: 8px;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+
+        .form-control:focus {
+            background-color: #444;
+            border-color: var(--primary-color);
+            color: var(--text-light);
+            box-shadow: 0 0 0 0.2rem rgba(233, 69, 96, 0.25);
+            transform: translateY(-2px);
+        }
+
+    .form-label {
+        color: var(--text-muted);
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cine {
+        background: var(--primary-color);
+        color: var(--text-light);
+        border: none;
+        border-radius: 25px;
+        padding: 12px 30px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-cine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .btn-cine:hover {
+            background: #fff;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+            .btn-cine:hover::before {
+                left: 100%;
+            }
+
+    .text-danger {
+        color: var(--primary-color) !important;
+        font-weight: 500;
+    }
+
+    .checkbox label {
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-check-input {
+        background-color: #333;
+        border: 1px solid #444;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+    }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .form-check-input:focus {
+            box-shadow: 0 0 0 0.2rem rgba(233, 69, 96, 0.25);
+        }
+
+    .login-links {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+        .login-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+            position: relative;
+        }
+
+            .login-links a::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                width: 0;
+                height: 1px;
+                background-color: var(--primary-color);
+                transition: width 0.3s ease;
+            }
+
+            .login-links a:hover {
+                color: #fff;
+            }
+
+                .login-links a:hover::after {
+                    width: 100%;
+                }
+
+    .external-login-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+    }
+
+    .btn-external {
+        background: #333;
+        color: #fff;
+        border: 1px solid #444;
+        border-radius: 8px;
+        padding: 10px 20px;
+        margin: 5px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-external:hover {
+            background: #444;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+    .external-title {
+        color: var(--text-muted);
+        margin-bottom: 15px;
+        font-size: 1rem;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 576px) {
+        .login-container {
+            padding: 20px;
+            margin: 0 15px;
+        }
+
+        .cine-title {
+            font-size: 2rem;
+        }
+
+        .cine-subtitle {
+            font-size: 1rem;
+        }
+
+        .btn-cine {
+            padding: 10px 20px;
+            font-size: 1rem;
+        }
+    }
+</style>
+
+<div class="cine-header">
+    <h1 class="cine-title">CINE EXPERIENCE</h1>
+    <p class="cine-subtitle">Ingresa a tu cuenta para continuar</p>
+</div>
+
+<div class="login-container">
+    <section>
+        <form id="account" method="post">
+            <h2 class="text-center mb-4" style="color: #e94560;">Iniciar Sesión</h2>
+            <hr style="border-color: #333; margin-bottom: 25px;" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+            <div class="form-floating">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nombre@ejemplo.com" />
+                <label asp-for="Input.Email" class="form-label">Correo Electrónico</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating">
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="contraseña" />
+                <label asp-for="Input.Password" class="form-label">Contraseña</label>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+
+            <div class="checkbox mb-3">
+                <label asp-for="Input.RememberMe" class="form-label">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    Recordarme
+                </label>
+            </div>
+
+            <div>
+                <button id="login-submit" type="submit" class="btn-cine">Ingresar</button>
+            </div>
+
+            <div class="login-links">
+                <p>
+                    <a id="forgot-password" asp-page="./ForgotPassword">¿Olvidaste tu contraseña?</a>
+                </p>
+                <p>
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Registrarse como nuevo usuario</a>
+                </p>
+                <p>
+                    <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Reenviar confirmación de email</a>
+                </p>
+            </div>
+        </form>
+    </section>
+
+    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+    {
+        <div class="external-login-section">
+            <h6 class="external-title">O ingresa con:</h6>
+            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                @foreach (var provider in Model.ExternalLogins!)
+                {
+                    <button type="submit" class="btn btn-external" name="provider" value="@provider.Name" title="Ingresa usando tu cuenta de @provider.DisplayName">
+                        @provider.DisplayName
+                    </button>
+                }
+            </form>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

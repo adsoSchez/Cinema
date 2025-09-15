@@ -1,0 +1,376 @@
+﻿@model IEnumerable<Cinema.Models.Peliculas>
+
+@{
+    ViewData["Title"] = "Gestión de Películas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --accent-color: #a0a0a0;
+        --accent-hover: #b8b8b8;
+        --accent-gradient: linear-gradient(45deg, #a0a0a0, #c0c0c0);
+        --accent-gradient-hover: linear-gradient(45deg, #c0c0c0, #a0a0a0);
+    }
+
+    .peliculas-container {
+        padding: 30px;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        min-height: 100vh;
+    }
+
+    .header-section {
+        background: rgba(34, 34, 34, 0.9);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 2px solid var(--accent-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .page-title {
+        color: var(--accent-color);
+        font-family: 'Oswald', sans-serif;
+        font-size: 2.8rem;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-create {
+        background: var(--accent-gradient);
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        padding: 12px 30px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-create:hover {
+            background: var(--accent-gradient-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(160, 160, 160, 0.4);
+            color: #fff;
+        }
+
+    .table-container {
+        background: rgba(34, 34, 34, 0.8);
+        border-radius: 15px;
+        padding: 25px;
+        border: 2px solid #444;
+        overflow-x: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        background: #2a2a2a;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+        .custom-table thead {
+            background: var(--accent-gradient);
+        }
+
+        .custom-table th {
+            color: #fff;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .custom-table td {
+            padding: 16px;
+            color: #ddd;
+            border-bottom: 1px solid #444;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-table tbody tr:hover {
+            background: rgba(160, 160, 160, 0.1);
+            transform: scale(1.02);
+            transition: all 0.2s ease;
+        }
+
+            .custom-table tbody tr:hover td {
+                color: #fff;
+            }
+
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        margin: 2px;
+        display: inline-block;
+    }
+
+    .btn-edit {
+        background: rgba(74, 144, 226, 0.2);
+        color: #4a90e2;
+        border: 1px solid #4a90e2;
+    }
+
+        .btn-edit:hover {
+            background: #4a90e2;
+            color: #fff;
+        }
+
+    .btn-details {
+        background: rgba(106, 176, 76, 0.2);
+        color: #6ab04c;
+        border: 1px solid #6ab04c;
+    }
+
+        .btn-details:hover {
+            background: #6ab04c;
+            color: #fff;
+        }
+
+    .btn-delete {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+    }
+
+        .btn-delete:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-high {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+        border: 1px solid #2ecc71;
+    }
+
+    .badge-medium {
+        background: rgba(241, 196, 15, 0.2);
+        color: #f1c40f;
+        border: 1px solid #f1c40f;
+    }
+
+    .badge-low {
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+    }
+
+    .img-thumbnail {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #444;
+        transition: transform 0.3s ease;
+    }
+
+        .img-thumbnail:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-color);
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #888;
+    }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .peliculas-container {
+            padding: 15px;
+        }
+
+        .header-section {
+            padding: 20px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .custom-table {
+            font-size: 0.9rem;
+        }
+
+            .custom-table th,
+            .custom-table td {
+                padding: 12px 8px;
+            }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .btn-action {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .custom-table {
+            display: block;
+        }
+
+            .custom-table thead {
+                display: none;
+            }
+
+            .custom-table tbody tr {
+                display: block;
+                margin-bottom: 20px;
+                background: rgba(34, 34, 34, 0.6);
+                border-radius: 10px;
+                padding: 15px;
+            }
+
+            .custom-table tbody td {
+                display: block;
+                text-align: right;
+                padding: 10px;
+                border-bottom: 1px solid #444;
+                position: relative;
+            }
+
+                .custom-table tbody td::before {
+                    content: attr(data-label);
+                    position: absolute;
+                    left: 15px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    font-weight: 600;
+                    color: var(--accent-color);
+                    text-transform: uppercase;
+                    font-size: 0.8rem;
+                }
+    }
+</style>
+
+<div class="peliculas-container">
+    @if (User.IsInRole("Administrador"))
+    {
+    <div class="header-section">
+        <h1 class="page-title">@ViewData["Title"]</h1>
+        <p>
+            <a asp-action="Create" class="btn-create">
+                <i class="bi bi-plus-circle"></i> Nueva Película
+            </a>
+        </p>
+    </div>
+    }
+    <div class="table-container">
+        @if (Model.Any())
+        {
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+                        <th>@Html.DisplayNameFor(model => model.Genero)</th>
+                        <th>@Html.DisplayNameFor(model => model.Calificacion)</th>
+                        <th>@Html.DisplayNameFor(model => model.DiaEstreno)</th>
+                        <th>@Html.DisplayNameFor(model => model.Duracion)</th>
+                        <th>@Html.DisplayNameFor(model => model.ImagenUrl)</th>
+                        <th>@Html.DisplayNameFor(model => model.FechaRegistro)</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td data-label="Nombre">
+                                <strong>@Html.DisplayFor(modelItem => item.Nombre)</strong>
+                            </td>
+                            <td data-label="Género">@Html.DisplayFor(modelItem => item.Genero)</td>
+                            <td data-label="Calificación">
+                                <span class="status-badge @(item.Calificacion >= 4 ? "badge-high" : item.Calificacion >= 3 ? "badge-medium" : "badge-low")">
+                                    @Html.DisplayFor(modelItem => item.Calificacion)/5
+                                </span>
+                            </td>
+                            <td data-label="Estreno">@Html.DisplayFor(modelItem => item.DiaEstreno)</td>
+                            <td data-label="Duración">@Html.DisplayFor(modelItem => item.Duracion) min</td>
+                            <td data-label="Imagen">
+                                @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                                {
+                                    <img src="@item.ImagenUrl" alt="Poster" class="img-thumbnail"
+                                         onerror="this.src='https://via.placeholder.com/60x80/222/fff?text=No+Image'">
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Sin imagen</span>
+                                }
+                            </td>
+                            <td data-label="Registro">@Html.DisplayFor(modelItem => item.FechaRegistro)</td>
+                            <td data-label="Acciones">
+                                <div class="action-buttons">
+                                    @* Solo los administradores pueden ver Editar y Eliminar *@
+                                    @if (User.IsInRole("Administrador"))
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit">
+                                            <i class="bi bi-pencil"></i> Editar
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete">
+                                            <i class="bi bi-trash"></i> Eliminar
+                                        </a>
+                                    }
+
+                                    @* Todos los roles pueden ver Detalles *@
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-details">
+                                        <i class="bi bi-eye"></i> Detalles
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-film"></i>
+                <h3>No hay películas registradas</h3>
+                <p>Comienza agregando tu primera película a la colección.</p>
+                <a asp-action="Create" class="btn-create">
+                    <i class="bi bi-plus-circle"></i> Crear Primera Película
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
